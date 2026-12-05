@@ -63,6 +63,23 @@ def _sdl_header_version(header: Path) -> str:
                     ("SDL_MAJOR_VERSION", "SDL_MINOR_VERSION", "SDL_PATCHLEVEL"))
 
 
+def sync_java_glue(source: Path, target: Path):
+    """Mirror SDL's org.libsdl.app sources. A file whose text only differs in
+    line endings (a Windows checkout) is left alone, so Git shows no change."""
+    wanted = {p.relative_to(source) for p in source.rglob("*") if p.is_file()}
+    if target.exists():
+        for path in target.rglob("*"):
+            if path.is_file() and path.relative_to(target) not in wanted:
+                path.unlink()
+    for rel in sorted(wanted):
+        src, dst = source / rel, target / rel
+        new = src.read_bytes()
+        if dst.is_file() and dst.read_bytes().replace(b"\r\n", b"\n") == new.replace(b"\r\n", b"\n"):
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(new)
+
+
 def ensure_sdl():
     sdl = ANDROID / "app" / "jni" / "SDL"
     version_h = sdl / "include" / "SDL_version.h"
@@ -86,10 +103,8 @@ def ensure_sdl():
             shutil.rmtree(sdl)
         shutil.move(str(Path(tmp) / f"SDL2-{SDL_VERSION}"), str(sdl))
     # The C source and org.libsdl.app Java glue must come from one release.
-    glue = ANDROID / "app" / "src" / "main" / "java" / "org"
-    if glue.exists():
-        shutil.rmtree(glue)
-    shutil.copytree(sdl / "android-project" / "app" / "src" / "main" / "java" / "org", glue)
+    sync_java_glue(sdl / "android-project" / "app" / "src" / "main" / "java" / "org",
+                   ANDROID / "app" / "src" / "main" / "java" / "org")
     print(f"SDL {SDL_VERSION} ready")
 
 
@@ -105,7 +120,6 @@ def generate(rom: Path, build_dir: Path, cache: Path, cmake: str, jobs: int) -> 
     env = dict(os.environ, TEMP=str(cache / "tmp"), TMP=str(cache / "tmp"),
                TMPDIR=str(cache / "tmp"), XDG_CACHE_HOME=str(cache),
                CARGO_HOME=os.environ.get("CARGO_HOME", str(cache / "cargo")),
-               CARGO_TARGET_DIR=str(cache / "recompiler-target"),
                CARGO_BUILD_JOBS=str(jobs), PYTHONDONTWRITEBYTECODE="1")
     python = build_game.build_python(TITLE, cache, cmake, env)
     generated = (build_dir / metadata.get("generated_dir", "generated")).resolve()

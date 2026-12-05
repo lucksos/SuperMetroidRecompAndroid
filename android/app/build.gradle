@@ -69,8 +69,8 @@ android {
     externalNativeBuild {
         cmake {
             path 'jni/CMakeLists.txt'
-            // The framework's CMake files need 3.20+.
-            version '3.22.1'
+            // The framework's shared cores need 3.24+ (recomp-persistence-core).
+            version '3.31.6'
         }
     }
     // SDL's Java glue (org.libsdl.app) is copied from the pinned SDL2 source

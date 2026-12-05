@@ -19,11 +19,15 @@ launch.
 - Android Studio, or the command-line SDK, with:
   - Android SDK Platform 34,
   - NDK 26.3.11579264,
-  - CMake 3.22.1 (from the SDK Manager).
+  - CMake 3.31.6 (from the SDK Manager; the shared cores need 3.24+).
 - JDK 17 or 21. Android Studio's bundled JBR works: set `JAVA_HOME` to it
   (for example `C:\Program Files\Android\Android Studio\jbr`).
 - `ANDROID_HOME` set to the SDK folder, or an `android/local.properties`
   with `sdk.dir=...`.
+
+Python from the Microsoft Store runs sandboxed and cannot see
+`%LOCALAPPDATA%\Android`. With it, keep the SDK somewhere else (for example
+`C:\SNESDev\android-sdk`) and point `android/local.properties` at it.
 
 Linux and macOS work the same way with the equivalent packages.
 
