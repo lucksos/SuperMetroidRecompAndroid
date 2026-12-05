@@ -6,4 +6,16 @@
     <string name="rom_error">Não foi possível ler a ROM: %1$s</string>
     <string name="back_to_exit">Pressione voltar de novo para sair</string>
     <string name="shortcut_change_rom">Trocar ROM</string>
+    <string name="home_ready">Pronto. Mods e controles na tela valem quando o jogo começa.</string>
+    <string name="home_play">Jogar</string>
+    <string name="home_mods">Mods</string>
+    <string name="touch_label">Controles na tela: %1$s</string>
+    <string name="touch_auto">Automático</string>
+    <string name="touch_always">Sempre</string>
+    <string name="touch_never">Desligados</string>
+    <string name="mods_title">Mods</string>
+    <string name="mods_hint">As mudanças valem na próxima vez que o jogo começar. As opções de imagem (widescreen, proporção, FPS) ficam na aba Options do menu de pausa.</string>
+    <string name="mods_done">Salvar</string>
+    <string name="mods_conflict">%1$s: escolha valores diferentes para %2$s.</string>
+    <string name="mods_experimental">(experimental)</string>
 </resources>

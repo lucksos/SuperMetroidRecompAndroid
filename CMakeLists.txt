@@ -462,4 +462,6 @@ if(ANDROID)
     endif()
     target_include_directories(SuperMetroidSNESRecomp PRIVATE
         ${RECOMP_UI_ROOT}/src ${RECOMP_UI_ROOT}/src/common)
+    # JNI glue for the app's Java side (touch controls, mods screen).
+    target_sources(SuperMetroidSNESRecomp PRIVATE src/platform/android/sm_android_jni.c)
 endif()

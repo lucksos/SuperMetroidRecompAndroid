@@ -86,6 +86,9 @@ android {
 def seedAssets = layout.buildDirectory.dir('generated/sm-assets').get().asFile
 def seedConfig = tasks.register('seedConfigAsset', Copy) {
     from file('../../config.ini')
+    // The title's mod packages (manifests only; data, never code). The app
+    // installs them where the host's mod runtime looks: <data>/mods/preloaded.
+    from(file('../../mods/preloaded/packages')) { into 'mods/preloaded/packages' }
     into seedAssets
 }
 android.sourceSets.main.assets.srcDir(seedAssets)

@@ -7,4 +7,16 @@
     <string name="rom_error">The ROM could not be read: %1$s</string>
     <string name="back_to_exit">Press back again to quit</string>
     <string name="shortcut_change_rom">Change ROM</string>
+    <string name="home_ready">Ready. Mods and on-screen controls apply when the game starts.</string>
+    <string name="home_play">Play</string>
+    <string name="home_mods">Mods</string>
+    <string name="touch_label">On-screen controls: %1$s</string>
+    <string name="touch_auto">Automatic</string>
+    <string name="touch_always">Always</string>
+    <string name="touch_never">Off</string>
+    <string name="mods_title">Mods</string>
+    <string name="mods_hint">Changes apply the next time the game starts. Display options (widescreen, aspect, FPS) are in the pause menu\'s Options tab.</string>
+    <string name="mods_done">Save</string>
+    <string name="mods_conflict">%1$s: choose different values for %2$s.</string>
+    <string name="mods_experimental">(experimental)</string>
 </resources>

@@ -1,8 +1,7 @@
 # Android build
 
 An arm64 Android build of the same native program the desktop releases run.
-Play it with a Bluetooth or USB controller. On-screen touch controls are not
-implemented yet.
+Play it with a Bluetooth or USB controller or with the on-screen pad.
 
 The ROM is never part of this repository or of the APK. You need your own
 dump of Super Metroid (Japan, USA) twice: once on your computer, to generate
@@ -84,6 +83,24 @@ app icon and choose **Change ROM**.
 The app copies the repository's `config.ini` into its data folder on first
 launch. That copy is the player's afterwards, as on desktop.
 
+## Home screen, mods and on-screen controls
+
+After the ROM is stored, the app opens on a small home screen: **Play**
+(focused, so a controller's A starts the game), **Mods**, **On-screen
+controls** (Automatic / Always / Off) and **Change ROM**.
+
+**Mods** lists the title's packages from `mods/preloaded` (shipped in the APK
+as data) and writes `state.toml` in the format the framework's mod runtime
+reads, with its rules: enabling a feature enables what it requires, disabling
+one disables its dependents, and features claiming the same plugin are
+alternatives. Changes apply the next time the game starts. Display options
+(widescreen, aspect ratio, presentation FPS) are in the pause menu's
+**Options** tab: Start, then L or R.
+
+The on-screen pad (D-pad, B/A/Y/X, L/R, Select/Start) is drawn over the game.
+A touch between two face buttons presses both. In Automatic mode it hides
+while a controller is connected or used, and a tap brings it back.
+
 ## Controllers
 
 SDL2 reads Bluetooth and USB controllers through Android's input system. It
@@ -106,7 +123,6 @@ as "back" is never treated as quitting.
 
 ## Known gaps
 
-- No touch controls yet.
 - The battery save is written when the game exits normally, as on desktop. If
   Android kills the app while it is in the background, progress since the
   last normal exit can be lost. Quit the game (back, twice) before leaving
