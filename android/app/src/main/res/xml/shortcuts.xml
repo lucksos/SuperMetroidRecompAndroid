@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the launcher icon: pick a different ROM file. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="change_rom"
+        android:shortcutShortLabel="@string/shortcut_change_rom">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.snesrecomp.supermetroid.RomImportActivity"
+            android:targetPackage="com.snesrecomp.supermetroid">
+            <extra
+                android:name="com.snesrecomp.supermetroid.FORCE_PICKER"
+                android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

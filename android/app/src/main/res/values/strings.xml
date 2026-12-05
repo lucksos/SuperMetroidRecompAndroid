@@ -1,3 +1,10 @@
 <resources>
-    <string name="app_name">Game</string>
+    <string name="app_name">Super Metroid Recomp</string>
+    <string name="rom_prompt">Choose your own copy of the Super Metroid ROM (%1$s). It is checked and stored in this app\'s private storage. The ROM is never included in the app.</string>
+    <string name="rom_pick">Choose ROM</string>
+    <string name="rom_checking">Checking the ROM…</string>
+    <string name="rom_mismatch">This file is not the expected ROM (%1$s).\n\nSHA-256 of the file: %2$s\n\nChoose an unmodified Super Metroid (Japan, USA) dump. Headered .smc copies are accepted.</string>
+    <string name="rom_error">The ROM could not be read: %1$s</string>
+    <string name="back_to_exit">Press back again to quit</string>
+    <string name="shortcut_change_rom">Change ROM</string>
 </resources>

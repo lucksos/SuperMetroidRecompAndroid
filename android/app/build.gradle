@@ -1,24 +1,60 @@
 apply plugin: 'com.android.application'
 
+// ROM identity comes from the repository's single source of truth, so the
+// import screen checks exactly what the native host checks.
+def romIdentity = [:]
+file('../../rom_identity.txt').eachLine { line ->
+    def text = line.replaceFirst(/#.*$/, '').trim()
+    def eq = text.indexOf('=')
+    if (eq > 0) {
+        romIdentity[text.substring(0, eq).trim()] =
+            text.substring(eq + 1).trim().replaceAll(/^"|"$/, '')
+    }
+}
+
+// Generated C lives outside Git (it is derived from the player's ROM).
+// android/build_android.py generates it and passes its path here:
+//   -Psnesrecomp.generatedDir=<build-dir>/generated
+def generatedDir = project.findProperty('snesrecomp.generatedDir')
+def buildProfile = project.findProperty('snesrecomp.profile') ?: 'release'
+def enginePath = project.findProperty('snesrecomp.enginePath') ?: 'hle'
+def pythonExe = project.findProperty('snesrecomp.python')
+
+def nativeArgs = ["-DANDROID_STL=c++_static",
+                  // The recompiled banks are huge; always compile them optimized.
+                  "-DCMAKE_BUILD_TYPE=Release",
+                  "-DBUILD_TESTING=OFF",
+                  "-DSNESRECOMP_BUILD_PROFILE=${buildProfile}",
+                  "-DSNESRECOMP_ENGINE_PATH=${enginePath}"]
+if (generatedDir) {
+    nativeArgs << "-DSNESRECOMP_GENERATED_DIR=${file(generatedDir).absolutePath.replace('\\', '/')}"
+}
+if (pythonExe) {
+    nativeArgs << "-DPython3_EXECUTABLE=${pythonExe.toString().replace('\\', '/')}"
+}
+
 android {
     namespace "com.snesrecomp.supermetroid"
-    compileSdkVersion 34
+    compileSdk 34
     ndkVersion "26.3.11579264"
     defaultConfig {
         applicationId "com.snesrecomp.supermetroid"
         // posix_spawn (recomp-ui launcher_files.c) needs bionic API 28+.
-        minSdkVersion 28
-        targetSdkVersion 34
+        minSdk 28
+        targetSdk 34
         versionCode 1
-        versionName "0.1"
+        versionName file('../../VERSION').text.trim()
+        buildConfigField "String", "ROM_FILE", "\"${romIdentity['rom_file'] ?: ''}\""
+        buildConfigField "String", "ROM_SHA256", "\"${romIdentity['expected_sha256'] ?: ''}\""
         externalNativeBuild {
             cmake {
-                // The recompiled banks are huge; always compile them optimized.
-                arguments "-DANDROID_STL=c++_static",
-                          "-DCMAKE_BUILD_TYPE=Release"
+                arguments(*nativeArgs)
                 abiFilters 'arm64-v8a'
             }
         }
+    }
+    buildFeatures {
+        buildConfig true
     }
     buildTypes {
         release {
@@ -26,14 +62,44 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
     externalNativeBuild {
         cmake {
             path 'jni/CMakeLists.txt'
+            // The framework's CMake files need 3.20+.
+            version '3.22.1'
         }
     }
     // SDL's Java glue (org.libsdl.app) is copied from the pinned SDL2 source
     // release by android/fetch_sdl.sh and must version-match jni/SDL.
     lint {
         abortOnError false
+    }
+}
+
+// The tuned defaults in the repository's config.ini (pad map, hotkeys,
+// renderer/audio options) ship as an asset. The app copies it into its data
+// directory once; after that it is the player's file, as on desktop.
+def seedAssets = layout.buildDirectory.dir('generated/sm-assets').get().asFile
+def seedConfig = tasks.register('seedConfigAsset', Copy) {
+    from file('../../config.ini')
+    into seedAssets
+}
+android.sourceSets.main.assets.srcDir(seedAssets)
+tasks.matching {
+    it.name == 'preBuild' || (it.name.startsWith('merge') && it.name.endsWith('Assets'))
+}.configureEach { dependsOn seedConfig }
+
+// Fail before a long native build when the generated program is missing.
+tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('buildCMake') }.configureEach {
+    doFirst {
+        if (!generatedDir) {
+            throw new GradleException(
+                "Missing -Psnesrecomp.generatedDir. Run android/build_android.py with your own ROM, " +
+                "which generates the recompiled C and then calls Gradle.")
+        }
     }
 }

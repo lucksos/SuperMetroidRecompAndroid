@@ -54,6 +54,11 @@ The default LLE-first build boots, renders, plays audio, completes the attract
 demo, starts a new game, traverses doors, pauses, and saves at Samus's ship.
 It remains a work in progress and needs broader end-to-end regression testing.
 
+## Android
+
+An arm64 Android build for Bluetooth and USB controllers is built with
+`android/build_android.py` from your own ROM. See [android/README.md](android/README.md).
+
 ## Reporting a gameplay problem
 
 Session logs start automatically. Gameplay replay and diagnostic recording are

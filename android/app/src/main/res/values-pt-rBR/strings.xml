@@ -1,0 +1,9 @@
+<resources>
+    <string name="rom_prompt">Escolha a sua própria cópia da ROM de Super Metroid (%1$s). Ela é verificada e guardada no armazenamento privado do app. A ROM nunca vem incluída no app.</string>
+    <string name="rom_pick">Escolher ROM</string>
+    <string name="rom_checking">Verificando a ROM…</string>
+    <string name="rom_mismatch">Este arquivo não é a ROM esperada (%1$s).\n\nSHA-256 do arquivo: %2$s\n\nEscolha um dump sem modificações de Super Metroid (Japan, USA). Cópias .smc com cabeçalho são aceitas.</string>
+    <string name="rom_error">Não foi possível ler a ROM: %1$s</string>
+    <string name="back_to_exit">Pressione voltar de novo para sair</string>
+    <string name="shortcut_change_rom">Trocar ROM</string>
+</resources>
