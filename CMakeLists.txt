@@ -448,3 +448,18 @@ snesrecomp_add_game(SuperMetroidSNESRecomp TIER2
     REFERENCE_RENDERER src/sm_renderer.c
     RENDERER_DEFINE SM_NATIVE_RASTER
     RENDERER_DEFINITION_SOURCES src/main.c)
+
+# The framework leaves the recomp-ui launcher out of Android builds, but this
+# title's pause-menu Options tab (src/sm_pause_options.c) draws with
+# recomp-ui's runtime UI, which is plain C with no GL or ImGui. Link it here,
+# the same way sm_pause_options_test does.
+if(ANDROID)
+    target_sources(SuperMetroidSNESRecomp PRIVATE
+        ${RECOMP_UI_ROOT}/src/common/recomp_runtime_ui.c)
+    if(EXISTS "${RECOMP_UI_ROOT}/src/common/launcher_theme_overrides.c")
+        target_sources(SuperMetroidSNESRecomp PRIVATE
+            ${RECOMP_UI_ROOT}/src/common/launcher_theme_overrides.c)
+    endif()
+    target_include_directories(SuperMetroidSNESRecomp PRIVATE
+        ${RECOMP_UI_ROOT}/src ${RECOMP_UI_ROOT}/src/common)
+endif()
