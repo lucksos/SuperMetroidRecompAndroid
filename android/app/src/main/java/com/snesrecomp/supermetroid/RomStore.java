@@ -52,17 +52,17 @@ final class RomStore {
     }
 
     private static final String PREF_DEFAULTS = "android_defaults_version";
-    private static final int DEFAULTS_VERSION = 1;
+    private static final int DEFAULTS_VERSION = 2;
 
     /**
      * Phone-friendly defaults, applied once per DEFAULTS_VERSION; after that
      * the files are the player's again. Entry-level phones (8x Cortex-A53)
      * cannot hold 60 fps in gameplay with Super Metroid's desktop defaults,
      * and every late frame starves the audio queue, so:
-     *  - sm-video.ini: widescreen (whose Fit aspect on a 20:9 phone renders
-     *    roughly twice the pixels), neighbouring-room gameplay, continuous
-     *    transitions and the automatic diagnostic replay start off. All but
-     *    the replay are in the pause menu's Options tab.
+     *  - sm-video.ini: widescreen on at 16:9 rather than Fit (Fit on a 20:9
+     *    phone renders roughly twice the pixels of 4:3); neighbouring-room
+     *    gameplay, continuous transitions and the automatic diagnostic replay
+     *    off. All but the replay are in the pause menu's Options tab.
      *  - config.ini: a 1024-sample audio buffer (32 ms) instead of 512, so a
      *    single slow frame does not empty the queue.
      */
@@ -73,7 +73,7 @@ final class RomStore {
             return;
         }
         File dir = context.getFilesDir();
-        String video = "[SuperMetroidVideo]\nEnhancedRenderer=0\nPresentationEnabled=0\n"
+        String video = "[SuperMetroidVideo]\nEnhancedRenderer=1\nAspect=16:9\nHudAnchored=1\nPresentationEnabled=0\n"
             + "NeighboringRoomLogic=0\nSeamlessRooms=0\nContinuousRoomsEnabled=0\n"
             + "ReplayRecording=0\n";
         writeAtomically(new File(dir, "sm-video.ini"), video.getBytes(StandardCharsets.UTF_8));

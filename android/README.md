@@ -103,10 +103,11 @@ while a controller is connected or used, and a tap brings it back.
 
 ## Entry-level phones
 
-On first launch the app applies phone-friendly defaults once: widescreen,
+On first launch the app applies phone-friendly defaults once: widescreen at
+16:9 (not Fit, which on a 20:9 phone draws about twice the pixels of 4:3);
 neighbouring-room gameplay, continuous transitions and the automatic
-diagnostic replay start off (all but the replay can be turned back on in the
-pause menu's Options tab), and the audio buffer is 1024 samples. Native code
+diagnostic replay off (all but the replay can be turned back on in the pause
+menu's Options tab), and the audio buffer is 1024 samples. Native code
 is scheduled for Cortex-A53/A55 cores (`-mcpu=cortex-a53`, still plain
 ARMv8-A). On an 8x Cortex-A53 phone (MediaTek Helio G35) gameplay with the
 desktop defaults ran at 30-36 fps and the audio broke up.
