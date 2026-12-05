@@ -133,6 +133,7 @@ public class RomImportActivity extends Activity {
 
     private void startGame() {
         RomStore.seedConfig(this);
+        RomStore.applyAndroidDefaults(this);
         try {
             ModCatalog.installPackages(this);
         } catch (IOException e) {

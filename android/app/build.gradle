@@ -49,6 +49,11 @@ android {
         externalNativeBuild {
             cmake {
                 arguments(*nativeArgs)
+                // Schedule for the in-order Cortex-A53/A55 cores of entry-level
+                // phones (MediaTek Helio G/P, Snapdragon 4xx/6xx). Same ARMv8-A
+                // instruction set, so faster phones run it unchanged.
+                cFlags "-mcpu=cortex-a53"
+                cppFlags "-mcpu=cortex-a53"
                 abiFilters 'arm64-v8a'
             }
         }

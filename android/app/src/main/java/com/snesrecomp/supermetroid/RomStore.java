@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
@@ -48,6 +49,70 @@ final class RomStore {
     static boolean hasRom(Context context) {
         File rom = romFile(context);
         return rom.isFile() && rom.length() > 0;
+    }
+
+    private static final String PREF_DEFAULTS = "android_defaults_version";
+    private static final int DEFAULTS_VERSION = 1;
+
+    /**
+     * Phone-friendly defaults, applied once per DEFAULTS_VERSION; after that
+     * the files are the player's again. Entry-level phones (8x Cortex-A53)
+     * cannot hold 60 fps in gameplay with Super Metroid's desktop defaults,
+     * and every late frame starves the audio queue, so:
+     *  - sm-video.ini: widescreen (whose Fit aspect on a 20:9 phone renders
+     *    roughly twice the pixels), neighbouring-room gameplay, continuous
+     *    transitions and the automatic diagnostic replay start off. All but
+     *    the replay are in the pause menu's Options tab.
+     *  - config.ini: a 1024-sample audio buffer (32 ms) instead of 512, so a
+     *    single slow frame does not empty the queue.
+     */
+    static void applyAndroidDefaults(Context context) {
+        android.content.SharedPreferences prefs =
+            context.getSharedPreferences(RomImportActivity.PREFS, Context.MODE_PRIVATE);
+        if (prefs.getInt(PREF_DEFAULTS, 0) >= DEFAULTS_VERSION) {
+            return;
+        }
+        File dir = context.getFilesDir();
+        String video = "[SuperMetroidVideo]\nEnhancedRenderer=0\nPresentationEnabled=0\n"
+            + "NeighboringRoomLogic=0\nSeamlessRooms=0\nContinuousRoomsEnabled=0\n"
+            + "ReplayRecording=0\n";
+        writeAtomically(new File(dir, "sm-video.ini"), video.getBytes(StandardCharsets.UTF_8));
+        File config = new File(dir, "config.ini");
+        if (config.isFile()) {
+            try {
+                String text = new String(readFile(config), StandardCharsets.UTF_8);
+                String patched = text.replaceAll("(?m)^([ \\t]*AudioSamples[ \\t]*=[ \\t]*)512[ \\t]*$", "$11024");
+                if (!patched.equals(text)) {
+                    writeAtomically(config, patched.getBytes(StandardCharsets.UTF_8));
+                }
+            } catch (IOException e) {
+                // Keep the player's file as it is.
+            }
+        }
+        prefs.edit().putInt(PREF_DEFAULTS, DEFAULTS_VERSION).apply();
+    }
+
+    private static byte[] readFile(File file) throws IOException {
+        try (InputStream in = new java.io.FileInputStream(file)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[16 * 1024];
+            int n;
+            while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+            return out.toByteArray();
+        }
+    }
+
+    private static void writeAtomically(File target, byte[] data) {
+        File partial = new File(target.getParentFile(), target.getName() + ".part");
+        try (FileOutputStream out = new FileOutputStream(partial)) {
+            out.write(data);
+        } catch (IOException e) {
+            partial.delete();
+            return;
+        }
+        if (!partial.renameTo(target)) {
+            partial.delete();
+        }
     }
 
     /**

@@ -101,6 +101,16 @@ The on-screen pad (D-pad, B/A/Y/X, L/R, Select/Start) is drawn over the game.
 A touch between two face buttons presses both. In Automatic mode it hides
 while a controller is connected or used, and a tap brings it back.
 
+## Entry-level phones
+
+On first launch the app applies phone-friendly defaults once: widescreen,
+neighbouring-room gameplay, continuous transitions and the automatic
+diagnostic replay start off (all but the replay can be turned back on in the
+pause menu's Options tab), and the audio buffer is 1024 samples. Native code
+is scheduled for Cortex-A53/A55 cores (`-mcpu=cortex-a53`, still plain
+ARMv8-A). On an 8x Cortex-A53 phone (MediaTek Helio G35) gameplay with the
+desktop defaults ran at 30-36 fps and the audio broke up.
+
 ## Controllers
 
 SDL2 reads Bluetooth and USB controllers through Android's input system. It
